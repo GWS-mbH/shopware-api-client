@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AwareDatetime
 
@@ -12,7 +12,7 @@ class B2bEmployeeBase(ApiModelBase, CustomFieldsMixin):
     business_partner_customer_id: Annotated[IdField | None, RefersTo("customer")] = None
     role_id: Annotated[IdField | None, RefersTo("b2b_components_role")] = None
     language_id: Annotated[IdField, RefersTo("language")]
-    active: bool | None = None
+    status: Literal["active", "inactive", "invited", "invitation-expired"] | None = None
     first_name: str
     last_name: str
     email: str
