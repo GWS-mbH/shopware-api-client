@@ -32,7 +32,6 @@ class ForeignRelation(Generic[AdminModelClass]):
                 serialization=core_schema.plain_serializer_function_ser_schema(
                     cls._serialize, info_arg=False, return_schema=core_schema.nullable_schema(data_schema)
                 ),
-                field_name=field_name,
             ),
             default_factory=lambda: ForeignRelation(field_name=field_name, data=None),
         )
@@ -114,7 +113,6 @@ class ManyRelation(Generic[AdminModelClass]):
                     info_arg=False,
                     return_schema=core_schema.nullable_schema(core_schema.list_schema(data_schema)),
                 ),
-                field_name=field_name,
             ),
             default_factory=lambda: ManyRelation(field_name=field_name, data=[]),
         )
