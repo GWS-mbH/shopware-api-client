@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Any
 
 from pydantic import AwareDatetime, Field
 
@@ -11,7 +11,9 @@ class CustomEntityBase(ApiModelBase):
 
     name: str
     fields: list
-    flags: list | None = None
+    # Shopware returns a list when no flags are set and an object keyed by flag name
+    # (e.g. {"admin-ui": {...}}) once the entity defines flags such as admin-ui.
+    flags: list | dict[str, Any] | None = None
     app_id: Annotated[IdField | None, RefersTo("app")] = None
     plugin_id: IdField | None = None
     cms_aware: bool | None = None
