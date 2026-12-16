@@ -12,13 +12,14 @@
 	"postStartCommand": "bash .devcontainer/scripts/post-start.sh",
 	"init": true,
 	"features": {
-		"ghcr.io/devcontainers/features/common-utils:2": {
+		"ghcr.io/devcontainers/features/common-utils:2.7.2": {
 			"installZsh": "true",
 			"username": "vscode",
 			"userUid": "1000",
 			"userGid": "1000",
 			"upgradePackages": "true"
-		}
+		},
+		"ghcr.io/devcontainers/features/github-cli:1": {}
 	},
 	"customizations": {
 		"vscode": {
