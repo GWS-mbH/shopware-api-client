@@ -1,33 +1,36 @@
-from typing import Any
+from typing import Annotated, Any
 
 from pydantic import Field
 
 from shopware_api_client.base import AdminEndpoint, AdminModel
+from shopware_api_client.endpoints.base_fields import Owned
 from shopware_api_client.endpoints.relations import ForeignRelation, ManyRelation
 from shopware_api_client.models.media import MediaBase
 
 
 class Media(MediaBase, AdminModel["MediaEndpoint"]):
     tags: ManyRelation["Tag"] = Field(default=...)
-    thumbnails: ManyRelation["MediaThumbnail"] = Field(default=...)
+    thumbnails: Annotated[ManyRelation["MediaThumbnail"], Owned("media_id")] = Field(default=...)
     user: ForeignRelation["User"] = Field(default=...)
-    categories: ManyRelation["Category"] = Field(default=...)
-    product_manufacturers: ManyRelation["ProductManufacturer"] = Field(default=...)
-    product_media: ManyRelation["ProductMedia"] = Field(default=...)
-    product_downloads: ManyRelation["ProductDownload"] = Field(default=...)
-    order_line_item_downloads: ManyRelation["OrderLineItemDownload"] = Field(default=...)
-    avatar_users: ManyRelation["Media"] = Field(default=...)
+    categories: Annotated[ManyRelation["Category"], Owned("media_id")] = Field(default=...)
+    product_manufacturers: Annotated[ManyRelation["ProductManufacturer"], Owned("media_id")] = Field(default=...)
+    product_media: Annotated[ManyRelation["ProductMedia"], Owned("media_id")] = Field(default=...)
+    product_downloads: Annotated[ManyRelation["ProductDownload"], Owned("media_id")] = Field(default=...)
+    order_line_item_downloads: Annotated[ManyRelation["OrderLineItemDownload"], Owned("media_id")] = Field(default=...)
+    avatar_users: Annotated[ManyRelation["User"], Owned("avatar_id")] = Field(default=...)
     media_folder: ForeignRelation["MediaFolder"] = Field(default=...)
-    property_group_options: ManyRelation["PropertyGroupOption"] = Field(default=...)
-    document_base_configs: ManyRelation["DocumentBaseConfig"] = Field(default=...)
-    shipping_methods: ManyRelation["ShippingMethod"] = Field(default=...)
-    payment_methods: ManyRelation["PaymentMethod"] = Field(default=...)
-    product_configurator_settings: ManyRelation["ProductConfiguratorSetting"] = Field(default=...)
-    order_line_items: ManyRelation["OrderLineItem"] = Field(default=...)
-    cms_blocks: ManyRelation["CmsBlock"] = Field(default=...)
-    cms_sections: ManyRelation["CmsSection"] = Field(default=...)
-    cms_pages: ManyRelation["CmsPage"] = Field(default=...)
-    documents: ManyRelation["Document"] = Field(default=...)
+    property_group_options: Annotated[ManyRelation["PropertyGroupOption"], Owned("media_id")] = Field(default=...)
+    document_base_configs: Annotated[ManyRelation["DocumentBaseConfig"], Owned("logo_id")] = Field(default=...)
+    shipping_methods: Annotated[ManyRelation["ShippingMethod"], Owned("media_id")] = Field(default=...)
+    payment_methods: Annotated[ManyRelation["PaymentMethod"], Owned("media_id")] = Field(default=...)
+    product_configurator_settings: Annotated[ManyRelation["ProductConfiguratorSetting"], Owned("media_id")] = Field(
+        default=...
+    )
+    order_line_items: Annotated[ManyRelation["OrderLineItem"], Owned("cover_id")] = Field(default=...)
+    cms_blocks: Annotated[ManyRelation["CmsBlock"], Owned("background_media_id")] = Field(default=...)
+    cms_sections: Annotated[ManyRelation["CmsSection"], Owned("background_media_id")] = Field(default=...)
+    cms_pages: Annotated[ManyRelation["CmsPage"], Owned("preview_media_id")] = Field(default=...)
+    documents: Annotated[ManyRelation["Document"], Owned("document_media_file_id")] = Field(default=...)
 
     """
     Todo:

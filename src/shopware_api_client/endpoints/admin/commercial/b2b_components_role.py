@@ -1,12 +1,15 @@
+from typing import Annotated
+
 from pydantic import Field
 
 from shopware_api_client.base import AdminEndpoint, AdminModel
+from shopware_api_client.endpoints.base_fields import Owned
 from shopware_api_client.endpoints.relations import ForeignRelation, ManyRelation
 from shopware_api_client.models.b2b_components_role import B2bComponentsRoleBase
 
 
 class B2bComponentsRole(B2bComponentsRoleBase, AdminModel["B2bComponentsRoleEndpoint"]):
-    employees: ManyRelation["B2bEmployee"] = Field(default=...)
+    employees: Annotated[ManyRelation["B2bEmployee"], Owned("role_id")] = Field(default=...)
     business_partner_customer: ForeignRelation["Customer"] = Field(default=...)
 
 

@@ -1,6 +1,9 @@
+from typing import Annotated
+
 from pydantic import Field
 
 from shopware_api_client.base import AdminModel, AdminEndpoint
+from shopware_api_client.endpoints.base_fields import Owned
 from shopware_api_client.endpoints.relations import ForeignRelation, ManyRelation
 from shopware_api_client.models.customer import CustomerBase
 
@@ -14,15 +17,15 @@ class Customer(CustomerBase, AdminModel["CustomerEndpoint"]):
     default_billing_address: ForeignRelation["CustomerAddress"] = Field(default=...)
     default_shipping_address: ForeignRelation["CustomerAddress"] = Field(default=...)
     salutation: ForeignRelation["Salutation"] = Field(default=...)
-    addresses: ManyRelation["CustomerAddress"] = Field(default=...)
-    order_customers: ManyRelation["OrderCustomer"] = Field(default=...)
+    addresses: Annotated[ManyRelation["CustomerAddress"], Owned("customer_id")] = Field(default=...)
+    order_customers: Annotated[ManyRelation["OrderCustomer"], Owned("customer_id")] = Field(default=...)
     tags: ManyRelation["Tag"] = Field(default=...)
     promotions: ManyRelation["Promotion"] = Field(default=...)
-    product_reviews: ManyRelation["ProductReview"] = Field(default=...)
+    product_reviews: Annotated[ManyRelation["ProductReview"], Owned("customer_id")] = Field(default=...)
     recovery_customer: ManyRelation["CustomerRecovery"] = Field(default=...)
     requested_group: ForeignRelation["CustomerGroup"] = Field(default=...)
     bound_sales_channel: ForeignRelation["SalesChannel"] = Field(default=...)
-    wishlists: ManyRelation["CustomerWishlist"] = Field(default=...)
+    wishlists: Annotated[ManyRelation["CustomerWishlist"], Owned("customer_id")] = Field(default=...)
     created_by: ForeignRelation["User"] = Field(default=...)
     updated_by: ForeignRelation["User"] = Field(default=...)
 

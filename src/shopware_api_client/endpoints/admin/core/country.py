@@ -1,18 +1,23 @@
+from typing import Annotated
+
 from pydantic import Field
 
 from shopware_api_client.base import AdminModel, AdminEndpoint
+from shopware_api_client.endpoints.base_fields import Owned
 from shopware_api_client.endpoints.relations import ManyRelation
 from shopware_api_client.models.country import CountryBase
 
 
 class Country(CountryBase, AdminModel["CountryEndpoint"]):
-    states: ManyRelation["CountryState"] = Field(default=...)
-    customer_addresses: ManyRelation["CustomerAddress"] = Field(default=...)
-    order_addresses: ManyRelation["OrderAddress"] = Field(default=...)
-    sales_channel_default_assignments: ManyRelation["SalesChannel"] = Field(default=...)
+    states: Annotated[ManyRelation["CountryState"], Owned("country_id")] = Field(default=...)
+    customer_addresses: Annotated[ManyRelation["CustomerAddress"], Owned("country_id")] = Field(default=...)
+    order_addresses: Annotated[ManyRelation["OrderAddress"], Owned("country_id")] = Field(default=...)
+    sales_channel_default_assignments: Annotated[ManyRelation["SalesChannel"], Owned("country_id")] = Field(default=...)
     sales_channels: ManyRelation["SalesChannel"] = Field(default=...)
-    tax_rules: ManyRelation["TaxRule"] = Field(default=...)
-    currency_country_roundings: ManyRelation["CurrencyCountryRounding"] = Field(default=...)
+    tax_rules: Annotated[ManyRelation["TaxRule"], Owned("country_id")] = Field(default=...)
+    currency_country_roundings: Annotated[ManyRelation["CurrencyCountryRounding"], Owned("country_id")] = Field(
+        default=...
+    )
 
 
 class CountryEndpoint(AdminEndpoint[Country]):

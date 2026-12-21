@@ -1,6 +1,9 @@
+from typing import Annotated
+
 from pydantic import Field
 
 from shopware_api_client.base import AdminEndpoint, AdminModel
+from shopware_api_client.endpoints.base_fields import Owned
 from shopware_api_client.endpoints.relations import ForeignRelation, ManyRelation
 from shopware_api_client.models.quote_delivery import QuoteDeliveryBase
 
@@ -8,7 +11,7 @@ from shopware_api_client.models.quote_delivery import QuoteDeliveryBase
 class QuoteDelivery(QuoteDeliveryBase, AdminModel["QuoteDeliveryEndpoint"]):
     quote: ForeignRelation["Quote"] = Field(default=...)
     shipping_method: ForeignRelation["ShippingMethod"] = Field(default=...)
-    positions: ManyRelation["QuoteDeliveryPosition"] = Field(default=...)
+    positions: Annotated[ManyRelation["QuoteDeliveryPosition"], Owned("quote_delivery_id")] = Field(default=...)
 
 
 class QuoteDeliveryEndpoint(AdminEndpoint[QuoteDelivery]):

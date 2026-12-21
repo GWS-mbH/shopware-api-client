@@ -1,18 +1,21 @@
+from typing import Annotated
+
 from pydantic import Field
 
 from shopware_api_client.base import AdminModel, AdminEndpoint
+from shopware_api_client.endpoints.base_fields import Owned
 from shopware_api_client.endpoints.relations import ManyRelation
 from shopware_api_client.models.promotion import PromotionBase
 
 
 class Promotion(PromotionBase, AdminModel["PromotionEndpoint"]):
     sales_channels: ManyRelation["SalesChannel"] = Field(default=...)
-    discounts: ManyRelation["PromotionDiscount"] = Field(default=...)
+    discounts: Annotated[ManyRelation["PromotionDiscount"], Owned("promotion_id")] = Field(default=...)
     persona_rules: ManyRelation["Rule"] = Field(default=...)
     persona_customers: ManyRelation["Customer"] = Field(default=...)
     order_rules: ManyRelation["Rule"] = Field(default=...)
     cart_rules: ManyRelation["Rule"] = Field(default=...)
-    order_line_items: ManyRelation["OrderLineItem"] = Field(default=...)
+    order_line_items: Annotated[ManyRelation["OrderLineItem"], Owned("promotion_id")] = Field(default=...)
 
     """
     Todo:

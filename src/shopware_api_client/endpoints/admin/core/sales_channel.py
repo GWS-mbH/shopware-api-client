@@ -1,7 +1,9 @@
+from typing import Annotated
+
 from pydantic import Field
 
 from shopware_api_client.base import AdminModel, AdminEndpoint
-from shopware_api_client.endpoints.base_fields import IdField
+from shopware_api_client.endpoints.base_fields import IdField, Owned
 from shopware_api_client.endpoints.relations import ForeignRelation, ManyRelation
 from shopware_api_client.models.sales_channel import SalesChannelBase
 
@@ -20,24 +22,26 @@ class SalesChannel(SalesChannelBase, AdminModel["SalesChannelEndpoint"]):
     payment_method: ForeignRelation["PaymentMethod"] = Field(default=...)
     shipping_method: ForeignRelation["ShippingMethod"] = Field(default=...)
     country: ForeignRelation["Country"] = Field(default=...)
-    orders: ManyRelation["Order"] = Field(default=...)
-    customers: ManyRelation["Customer"] = Field(default=...)
+    orders: Annotated[ManyRelation["Order"], Owned("sales_channel_id")] = Field(default=...)
+    customers: Annotated[ManyRelation["Customer"], Owned("sales_channel_id")] = Field(default=...)
     home_cms_page: ForeignRelation["CmsPage"] = Field(default=...)
-    domains: ManyRelation["SalesChannelDomain"] = Field(default=...)
+    domains: Annotated[ManyRelation["SalesChannelDomain"], Owned("sales_channel_id")] = Field(default=...)
     navigation_category: ForeignRelation["Category"] = Field(default=...)
     footer_category: ForeignRelation["Category"] = Field(default=...)
     service_category: ForeignRelation["Category"] = Field(default=...)
-    product_visibilities: ManyRelation["ProductVisibility"] = Field(default=...)
+    product_visibilities: Annotated[ManyRelation["ProductVisibility"], Owned("sales_channel_id")] = Field(default=...)
     hreflang_default_domain: ForeignRelation["SalesChannelDomain"] = Field(default=...)
-    document_base_config_sales_channels: ManyRelation["DocumentBaseConfigSalesChannel"] = Field(default=...)
-    product_reviews: ManyRelation["ProductReview"] = Field(default=...)
-    seo_urls: ManyRelation["SeoUrl"] = Field(default=...)
-    main_categories: ManyRelation["MainCategory"] = Field(default=...)
-    product_exports: ManyRelation["ProductExport"] = Field(default=...)
+    document_base_config_sales_channels: Annotated[
+        ManyRelation["DocumentBaseConfigSalesChannel"], Owned("sales_channel_id")
+    ] = Field(default=...)
+    product_reviews: Annotated[ManyRelation["ProductReview"], Owned("sales_channel_id")] = Field(default=...)
+    seo_urls: Annotated[ManyRelation["SeoUrl"], Owned("sales_channel_id")] = Field(default=...)
+    main_categories: Annotated[ManyRelation["MainCategory"], Owned("sales_channel_id")] = Field(default=...)
+    product_exports: Annotated[ManyRelation["ProductExport"], Owned("sales_channel_id")] = Field(default=...)
     customer_groups_registrations: ManyRelation["CustomerGroup"] = Field(default=...)
     landing_pages: ManyRelation["LandingPage"] = Field(default=...)
-    bound_customers: ManyRelation["Customer"] = Field(default=...)
-    wishlists: ManyRelation["CustomerWishlist"] = Field(default=...)
+    bound_customers: Annotated[ManyRelation["Customer"], Owned("bound_sales_channel_id")] = Field(default=...)
+    wishlists: Annotated[ManyRelation["CustomerWishlist"], Owned("sales_channel_id")] = Field(default=...)
 
     """
     Todo:

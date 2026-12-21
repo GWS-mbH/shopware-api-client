@@ -1,18 +1,25 @@
+from typing import Annotated
+
 from pydantic import Field
 
 from shopware_api_client.base import AdminModel, AdminEndpoint
+from shopware_api_client.endpoints.base_fields import Owned
 from shopware_api_client.endpoints.relations import ManyRelation
 from shopware_api_client.models.currency import CurrencyBase
 
 
 class Currency(CurrencyBase, AdminModel["CurrencyEndpoint"]):
-    sales_channel_default_assignments: ManyRelation["SalesChannel"] = Field(default=...)
-    orders: ManyRelation["Order"] = Field(default=...)
+    sales_channel_default_assignments: Annotated[ManyRelation["SalesChannel"], Owned("currency_id")] = Field(
+        default=...
+    )
+    orders: Annotated[ManyRelation["Order"], Owned("currency_id")] = Field(default=...)
     sales_channels: ManyRelation["SalesChannel"] = Field(default=...)
-    sales_channel_domains: ManyRelation["SalesChannelDomain"] = Field(default=...)
-    promotion_discount_prices: ManyRelation["PromotionDiscountPrices"] = Field(default=...)
-    product_exports: ManyRelation["ProductExport"] = Field(default=...)
-    country_roundings: ManyRelation["CurrencyCountryRounding"] = Field(default=...)
+    sales_channel_domains: Annotated[ManyRelation["SalesChannelDomain"], Owned("currency_id")] = Field(default=...)
+    promotion_discount_prices: Annotated[ManyRelation["PromotionDiscountPrices"], Owned("currency_id")] = Field(
+        default=...
+    )
+    product_exports: Annotated[ManyRelation["ProductExport"], Owned("currency_id")] = Field(default=...)
+    country_roundings: Annotated[ManyRelation["CurrencyCountryRounding"], Owned("currency_id")] = Field(default=...)
 
 
 class CurrencyEndpoint(AdminEndpoint[Currency]):

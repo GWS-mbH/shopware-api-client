@@ -1,6 +1,9 @@
+from typing import Annotated
+
 from pydantic import Field
 
 from shopware_api_client.base import AdminModel, AdminEndpoint
+from shopware_api_client.endpoints.base_fields import Owned
 from shopware_api_client.endpoints.relations import ForeignRelation, ManyRelation
 from shopware_api_client.models.order_transaction import OrderTransactionBase
 
@@ -9,7 +12,7 @@ class OrderTransaction(OrderTransactionBase, AdminModel["OrderTransactionEndpoin
     state: ForeignRelation["StateMachineState"] = Field(default=...)
     order: ForeignRelation["Order"] = Field(default=...)
     payment_method: ForeignRelation["PaymentMethod"] = Field(default=...)
-    captures: ManyRelation["OrderTransactionCapture"] = Field(default=...)
+    captures: Annotated[ManyRelation["OrderTransactionCapture"], Owned("order_transaction_id")] = Field(default=...)
 
 
 class OrderTransactionEndpoint(AdminEndpoint[OrderTransaction]):

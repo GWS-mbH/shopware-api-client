@@ -1,6 +1,9 @@
+from typing import Annotated
+
 from pydantic import Field
 
 from shopware_api_client.base import AdminModel, AdminEndpoint
+from shopware_api_client.endpoints.base_fields import Owned
 from shopware_api_client.endpoints.relations import ForeignRelation, ManyRelation
 from shopware_api_client.models.shipping_method import ShippingMethodBase
 
@@ -8,12 +11,14 @@ from shopware_api_client.models.shipping_method import ShippingMethodBase
 class ShippingMethod(ShippingMethodBase, AdminModel["ShippingMethodEndpoint"]):
     delivery_time: ForeignRelation["DeliveryTime"] = Field(default=...)
     availability_rule: ForeignRelation["Rule"] = Field(default=...)
-    prices: ManyRelation["ShippingMethodPrice"] = Field(default=...)
+    prices: Annotated[ManyRelation["ShippingMethodPrice"], Owned("shipping_method_id")] = Field(default=...)
     media: ForeignRelation["Media"] = Field(default=...)
     tags: ManyRelation["Tag"] = Field(default=...)
-    order_deliveries: ManyRelation["OrderDelivery"] = Field(default=...)
+    order_deliveries: Annotated[ManyRelation["OrderDelivery"], Owned("shipping_method_id")] = Field(default=...)
     sales_channels: ManyRelation["SalesChannel"] = Field(default=...)
-    sales_channel_default_assignments: ManyRelation["SalesChannel"] = Field(default=...)
+    sales_channel_default_assignments: Annotated[ManyRelation["SalesChannel"], Owned("shipping_method_id")] = Field(
+        default=...
+    )
     tax: ForeignRelation["Tax"] = Field(default=...)
 
     """

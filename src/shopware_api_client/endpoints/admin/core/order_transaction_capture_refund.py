@@ -1,6 +1,9 @@
+from typing import Annotated
+
 from pydantic import Field
 
 from shopware_api_client.base import AdminModel, AdminEndpoint
+from shopware_api_client.endpoints.base_fields import Owned
 from shopware_api_client.endpoints.relations import ForeignRelation, ManyRelation
 from shopware_api_client.models.order_transaction_capture_refund import OrderTransactionCaptureRefundBase
 
@@ -10,7 +13,7 @@ class OrderTransactionCaptureRefund(
 ):
     state: ForeignRelation["StateMachineState"] = Field(default=...)
     capture: ForeignRelation["OrderTransactionCapture"] = Field(default=...)
-    positions: ManyRelation["OrderTransactionCaptureRefundPosition"] = Field(default=...)
+    positions: Annotated[ManyRelation["OrderTransactionCaptureRefundPosition"], Owned("refund_id")] = Field(default=...)
 
 
 class OrderTransactionCaptureRefundEndpoint(AdminEndpoint[OrderTransactionCaptureRefund]):
