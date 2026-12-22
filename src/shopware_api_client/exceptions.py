@@ -123,8 +123,11 @@ class SWAPIError(SWAPIException):
 
         for error in errors:
             error.update({"response": response, "request": response.request, "model_class": model_class, "request_objs": orig_objs})
+
             exception_class = cls.get_exception_class(int(error["status"]))
-            if exception_class == SWAPIInternalServerError:
+            if exception_class == SWAPIBadRequest:
+                exception_class = SWAPIBadRequest.get_subclass(error)
+            elif exception_class == SWAPIInternalServerError:
                 exception_class = SWAPIInternalServerError.get_subclass(error)
 
             idx: int | None = None
@@ -240,6 +243,16 @@ class SWNoEndpointClass(SWModelException):
 
 
 class SWAPIBadRequest(SWAPIError):
+    @classmethod
+    def get_subclass(cls, error_data: dict[str, Any]) -> "type[SWAPIBadRequest]":
+        match error_data.get("code"):
+            case "FRAMEWORK__INVALID_FOREIGN_KEY_REFERENCE":
+                return SWAPIForeignKeyError
+            case _:
+                return cls
+
+
+class SWAPIForeignKeyError(SWAPIBadRequest):
     pass
 
 
@@ -312,6 +325,7 @@ class SWAPISqlDuplicateEntryError(SWAPISqlError):
 
 
 class SWAPISqlForeignKeyError(SWAPISqlError):
+    """Shopware < 6.7.17 returns foreign key violations as HTTP 500 SQL error"""
     pass
 
 
