@@ -1,6 +1,9 @@
+from typing import Annotated
+
 from pydantic import Field
 
 from shopware_api_client.base import AdminModel, AdminEndpoint
+from shopware_api_client.endpoints.base_fields import Owned
 from shopware_api_client.endpoints.relations import ForeignRelation, ManyRelation
 from shopware_api_client.models.order_line_item import OrderLineItemBase
 from shopware_api_client.structs.calculated_price import CalculatedPrice
@@ -12,11 +15,15 @@ class OrderLineItem(OrderLineItemBase, AdminModel["OrderLineItemEndpoint"]):
     order: ForeignRelation["Order"] = Field(default=...)
     product: ForeignRelation["Product"] = Field(default=...)
     promotion: ForeignRelation["Promotion"] = Field(default=...)
-    order_delivery_positions: ManyRelation["OrderDeliveryPosition"] = Field(default=...)
-    order_transaction_capture_refund_positions: ManyRelation["OrderTransactionCaptureRefundPosition"] = Field(default=...)
-    downloads: ManyRelation["OrderLineItemDownload"] = Field(default=...)
+    order_delivery_positions: Annotated[ManyRelation["OrderDeliveryPosition"], Owned("order_line_item_id")] = Field(
+        default=...
+    )
+    order_transaction_capture_refund_positions: Annotated[
+        ManyRelation["OrderTransactionCaptureRefundPosition"], Owned("order_line_item_id")
+    ] = Field(default=...)
+    downloads: Annotated[ManyRelation["OrderLineItemDownload"], Owned("order_line_item_id")] = Field(default=...)
     parent: ForeignRelation["OrderLineItem"] = Field(default=...)
-    children: ManyRelation["OrderLineItem"] = Field(default=...)
+    children: Annotated[ManyRelation["OrderLineItem"], Owned("parent_id")] = Field(default=...)
 
 
 class OrderLineItemEndpoint(AdminEndpoint[OrderLineItem]):

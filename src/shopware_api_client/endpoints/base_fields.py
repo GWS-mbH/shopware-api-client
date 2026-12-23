@@ -29,6 +29,16 @@ class RefersTo:
     entity: str
 
 
+@dataclass(frozen=True, slots=True)
+class Owned:
+    """
+    Marks a one-to-many relation whose items belong to the parent and are written together with it.
+    parent_field is the field on the related model which refers back to the parent.
+    """
+
+    parent_field: str
+
+
 IdField = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]
 PhpAssocArray = Annotated[dict[str, Any], BeforeValidator(normalize_php_assoc_array)]
 

@@ -3,7 +3,7 @@ from typing import Annotated
 from pydantic import Field
 
 from shopware_api_client.base import AdminModel, AdminEndpoint
-from shopware_api_client.endpoints.base_fields import IdField, RefersTo
+from shopware_api_client.endpoints.base_fields import IdField, Owned, RefersTo
 from shopware_api_client.endpoints.relations import ForeignRelation, ManyRelation
 from shopware_api_client.models.order_address import OrderAddressBase
 
@@ -13,7 +13,7 @@ class OrderAddress(OrderAddressBase, AdminModel["OrderAddressEndpoint"]):
     country: ForeignRelation["Country"] = Field(default=...)
     country_state: ForeignRelation["CountryState"] = Field(default=...)
     order: ForeignRelation["Order"] = Field(default=...)
-    order_deliveries: ManyRelation["OrderDelivery"] = Field(default=...)
+    order_deliveries: Annotated[ManyRelation["OrderDelivery"], Owned("shipping_order_address_id")] = Field(default=...)
     salutation: ManyRelation["Salutation"] = Field(default=...)
 
 

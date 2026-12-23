@@ -1,15 +1,18 @@
+from typing import Annotated
+
 from pydantic import Field
 
 from shopware_api_client.base import AdminModel, AdminEndpoint
+from shopware_api_client.endpoints.base_fields import Owned
 from shopware_api_client.endpoints.relations import ManyRelation
 from shopware_api_client.models.salutation import SalutationBase
 
 
 class Salutation(SalutationBase, AdminModel["SalutationEndpoint"]):
-    customers: ManyRelation["Customer"] = Field(default=...)
-    customer_addresses: ManyRelation["CustomerAddress"] = Field(default=...)
-    order_customers: ManyRelation["OrderCustomer"] = Field(default=...)
-    order_addresses: ManyRelation["OrderAddress"] = Field(default=...)
+    customers: Annotated[ManyRelation["Customer"], Owned("salutation_id")] = Field(default=...)
+    customer_addresses: Annotated[ManyRelation["CustomerAddress"], Owned("salutation_id")] = Field(default=...)
+    order_customers: Annotated[ManyRelation["OrderCustomer"], Owned("salutation_id")] = Field(default=...)
+    order_addresses: Annotated[ManyRelation["OrderAddress"], Owned("salutation_id")] = Field(default=...)
 
     """
     Todo:

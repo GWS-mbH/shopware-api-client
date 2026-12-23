@@ -1,6 +1,9 @@
+from typing import Annotated
+
 from pydantic import Field
 
 from shopware_api_client.base import AdminModel, AdminEndpoint
+from shopware_api_client.endpoints.base_fields import Owned
 from shopware_api_client.endpoints.relations import ForeignRelation, ManyRelation
 from shopware_api_client.models.language import LanguageBase
 
@@ -9,14 +12,16 @@ class Language(LanguageBase, AdminModel["LanguageEndpoint"]):
     parent: ForeignRelation["Language"] = Field(default=...)
     locale: ForeignRelation["Locale"] = Field(default=...)
     translation_code: ForeignRelation["Locale"] = Field(default=...)
-    children: ManyRelation["Language"] = Field(default=...)
+    children: Annotated[ManyRelation["Language"], Owned("parent_id")] = Field(default=...)
     sales_channels: ManyRelation["SalesChannel"] = Field(default=...)
-    sales_channel_default_assignments: ManyRelation["SalesChannel"] = Field(default=...)
-    sales_channel_domains: ManyRelation["SalesChannelDomain"] = Field(default=...)
-    customers: ManyRelation["Customer"] = Field(default=...)
-    orders: ManyRelation["Order"] = Field(default=...)
-    product_search_keywords: ManyRelation["ProductSearchKeyword"] = Field(default=...)
-    product_reviews: ManyRelation["ProductReview"] = Field(default=...)
+    sales_channel_default_assignments: Annotated[ManyRelation["SalesChannel"], Owned("language_id")] = Field(
+        default=...
+    )
+    sales_channel_domains: Annotated[ManyRelation["SalesChannelDomain"], Owned("language_id")] = Field(default=...)
+    customers: Annotated[ManyRelation["Customer"], Owned("language_id")] = Field(default=...)
+    orders: Annotated[ManyRelation["Order"], Owned("language_id")] = Field(default=...)
+    product_search_keywords: Annotated[ManyRelation["ProductSearchKeyword"], Owned("language_id")] = Field(default=...)
+    product_reviews: Annotated[ManyRelation["ProductReview"], Owned("language_id")] = Field(default=...)
 
     """
     Todo:

@@ -1,15 +1,20 @@
+from typing import Annotated
+
 from pydantic import Field
 
 from shopware_api_client.base import AdminModel, AdminEndpoint
+from shopware_api_client.endpoints.base_fields import Owned
 from shopware_api_client.endpoints.relations import ManyRelation
 from shopware_api_client.models.product_stream import ProductStreamBase
 
 
 class ProductStream(ProductStreamBase, AdminModel["ProductStreamEndpoint"]):
-    product_cross_sellings: ManyRelation["ProductCrossSelling"] = Field(default=...)
-    product_exports: ManyRelation["ProductExport"] = Field(default=...)
-    categories: ManyRelation["Category"] = Field(default=...)
-    filters: ManyRelation["ProductStreamFilter"] = Field(default=...)
+    product_cross_sellings: Annotated[ManyRelation["ProductCrossSelling"], Owned("product_stream_id")] = Field(
+        default=...
+    )
+    product_exports: Annotated[ManyRelation["ProductExport"], Owned("product_stream_id")] = Field(default=...)
+    categories: Annotated[ManyRelation["Category"], Owned("product_stream_id")] = Field(default=...)
+    filters: Annotated[ManyRelation["ProductStreamFilter"], Owned("product_stream_id")] = Field(default=...)
 
 
 class ProductStreamEndpoint(AdminEndpoint[ProductStream]):

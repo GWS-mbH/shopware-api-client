@@ -1,4 +1,7 @@
+from typing import Annotated
+
 from shopware_api_client.base import AdminModel, AdminEndpoint
+from shopware_api_client.endpoints.base_fields import Owned
 from shopware_api_client.endpoints.relations import ForeignRelation, ManyRelation
 from shopware_api_client.models.order_transaction_capture import OrderTransactionCaptureBase
 
@@ -6,7 +9,7 @@ from shopware_api_client.models.order_transaction_capture import OrderTransactio
 class OrderTransactionCapture(OrderTransactionCaptureBase, AdminModel["OrderTransactionCaptureEndpoint"]):
     state: ForeignRelation["StateMachineState"]
     order_transaction: ForeignRelation["OrderTransaction"]
-    refunds: ManyRelation["OrderTransactionCaptureRefund"]
+    refunds: Annotated[ManyRelation["OrderTransactionCaptureRefund"], Owned("capture_id")]
 
 
 class OrderTransactionCaptureEndpoint(AdminEndpoint[OrderTransactionCapture]):

@@ -1,20 +1,23 @@
+from typing import Annotated
+
 from pydantic import Field
 
 from shopware_api_client.base import AdminModel, AdminEndpoint
+from shopware_api_client.endpoints.base_fields import Owned
 from shopware_api_client.endpoints.relations import ManyRelation
 from shopware_api_client.models.rule import RuleBase
 
 
 class Rule(RuleBase, AdminModel["RuleEndpoint"]):
-    product_prices: ManyRelation["ProductPrice"] = Field(default=...)
-    shipping_methods: ManyRelation["ShippingMethod"] = Field(default=...)
-    payment_methods: ManyRelation["PaymentMethod"] = Field(default=...)
+    product_prices: Annotated[ManyRelation["ProductPrice"], Owned("rule_id")] = Field(default=...)
+    shipping_methods: Annotated[ManyRelation["ShippingMethod"], Owned("availability_rule_id")] = Field(default=...)
+    payment_methods: Annotated[ManyRelation["PaymentMethod"], Owned("availability_rule_id")] = Field(default=...)
     persona_promotions: ManyRelation["Promotion"] = Field(default=...)
     tags: ManyRelation["Tag"] = Field(default=...)
     order_promotions: ManyRelation["Promotion"] = Field(default=...)
     cart_promotions: ManyRelation["Promotion"] = Field(default=...)
     promotion_discounts: ManyRelation["PromotionDiscount"] = Field(default=...)
-    conditions: ManyRelation["RuleCondition"] = Field(default=...)
+    conditions: Annotated[ManyRelation["RuleCondition"], Owned("rule_id")] = Field(default=...)
 
     """
     Todo:

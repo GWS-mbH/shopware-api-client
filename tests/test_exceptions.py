@@ -3,8 +3,10 @@ from httpx2 import Request, Response
 
 from shopware_api_client.endpoints.admin import Unit
 from shopware_api_client.exceptions import (
+    SWAPIBadRequest,
     SWAPIError,
     SWAPIErrorList,
+    SWAPIForeignKeyError,
     SWAPIInternalServerError,
     SWAPISqlDuplicateEntryError,
     SWAPISqlForeignKeyError,
@@ -69,6 +71,33 @@ class TestSWAPIError:
         assert result.errors[2].pointer_entity is None
         assert result.errors[2].pointer_field is None
         assert result.errors[2].pointer_orig_obj is None
+
+        assert all(type(error) is SWAPIBadRequest for error in result.errors)
+
+    def test__from_errors_400_foreign_key(self) -> None:
+        errors = [
+            {
+                "status": 400,
+                "code": "FRAMEWORK__INVALID_FOREIGN_KEY_REFERENCE",
+                "detail": 'The field "shortCode" on "unit" references a missing "foo" entity or version. Original error: '
+                "An exception occurred while executing a query: SQLSTATE[23000]: Integrity constraint violation: 1452 ...",
+                "source": {"pointer": "/body/1/shortCode"},
+            }
+        ]
+        response = Response(
+            status_code=400,
+            json={"errors": errors},
+            request=Request("POST", "https://test.com/api/unit", extensions={"model_class": Unit}),
+        )
+
+        result = SWAPIError.from_errors(errors, response, self.orig_objs)
+
+        error = result.errors[0]
+        assert isinstance(error, SWAPIForeignKeyError)
+        assert isinstance(error, SWAPIBadRequest)
+        assert error.pointer_idx == 1
+        assert error.pointer_entity == "unit"
+        assert error.pointer_field == "shortCode"
 
     @pytest.mark.parametrize(
         "errors, error_type",

@@ -1,5 +1,6 @@
 import asyncio
 import json
+import weakref
 from datetime import UTC, datetime, timezone
 from email.utils import parsedate_to_datetime
 from functools import cached_property
@@ -35,10 +36,11 @@ from pydantic import (
     model_serializer,
 )
 from pydantic.alias_generators import to_camel
+from pydantic.fields import FieldInfo
 from pydantic.main import IncEx
 
 from .cache import CacheProtocol, DictCache
-from .endpoints.base_fields import IdField, PhpAssocArray, RefersTo
+from .endpoints.base_fields import IdField, Owned, PhpAssocArray, RefersTo
 from .exceptions import (
     SWAPIDataValidationError,
     SWAPIError,
@@ -62,6 +64,10 @@ AdminEndpointClass = TypeVar("AdminEndpointClass", bound="AdminEndpoint")
 ModelClass = TypeVar("ModelClass", bound="ApiModelBase")
 AdminModelClass = TypeVar("AdminModelClass", bound="AdminModel")
 FieldSet = TypeVar("FieldSet", bound="FieldSetBase")
+
+_FOREIGN_KEY_SCHEMA_CACHE: weakref.WeakKeyDictionary[
+    type, tuple[dict[str, FieldInfo], dict[str, str], dict[str, Owned]]
+] = weakref.WeakKeyDictionary()
 
 RETRY_CACHE_KEY = "shopware-api-client:retry:{url}:{method}"
 HEADER_X_RATE_LIMIT_LIMIT = "X-Rate-Limit-Limit"
@@ -495,17 +501,34 @@ class AdminModel(ApiModelBase, EndpointMixin[AdminEndpointClass], Generic[AdminE
         return await endpoint.delete(pk=self.id)
 
     @classmethod
-    def get_foreign_key_fields(cls) -> dict[str, Type["AdminEndpoint[Any]"]]:
-        from .endpoints import admin  # noqa: F401 | Ensure AdminEndpoint.registry is filled
+    def _get_foreign_key_schema(cls) -> tuple[dict[str, str], dict[str, Owned]]:  # noqa: S3776
+        """
+        Returns the entity names of the foreign key fields and the owned relations of this model.
+        Both only depend on the model class, so they are cached per class.
+        """
+        from .endpoints import admin  # noqa: F401 | Ensure all models are loaded to resolve the ForwardRefs
         from .endpoints.relations import ForeignRelation, ManyRelation
 
         # relations use ForwardRefs, so the model may be incomplete and the related model unresolved
         if not cls.__pydantic_complete__:
             cls.model_rebuild()
 
-        fields: dict[str, str] = {}
+        model_fields = cls.__pydantic_fields__
+        cached = _FOREIGN_KEY_SCHEMA_CACHE.get(cls)
 
-        for name, info in cls.model_fields.items():
+        # pydantic replaces the fields when it collects them again, which makes a cached result stale
+        if cached is not None and cached[0] is model_fields:
+            return cached[1], cached[2]
+
+        fields: dict[str, str] = {}
+        owned_fields: dict[str, Owned] = {}
+
+        for name, info in model_fields.items():
+            # items of owned relations are created together with this model, their references are checked instead
+            if owned := next((meta for meta in info.metadata if isinstance(meta, Owned)), None):
+                owned_fields[name] = owned
+                continue
+
             entity_name = next((meta.entity for meta in info.metadata if isinstance(meta, RefersTo)), None)
 
             if entity_name is None and get_origin(info.annotation) in [ForeignRelation, ManyRelation]:
@@ -543,6 +566,15 @@ class AdminModel(ApiModelBase, EndpointMixin[AdminEndpointClass], Generic[AdminE
                         for nested_annotation in get_args(nested.annotation)
                     )
 
+        # only complete models are cached, otherwise related models may be missing in the result
+        if cls.__pydantic_complete__:
+            _FOREIGN_KEY_SCHEMA_CACHE[cls] = model_fields, fields, owned_fields
+
+        return fields, owned_fields
+
+    @classmethod
+    def get_foreign_key_fields(cls) -> dict[str, Type["AdminEndpoint[Any]"]]:
+        fields, _ = cls._get_foreign_key_schema()
         endpoints: dict[str, Type[AdminEndpoint[Any]]] = {}
 
         for field_name, entity_name in fields.items():
@@ -552,61 +584,76 @@ class AdminModel(ApiModelBase, EndpointMixin[AdminEndpointClass], Generic[AdminE
 
         return endpoints
 
-    def get_fk_ids_by_endpoint(self) -> dict[Type["AdminEndpoint[Any]"], set[IdField]]:
+    def get_foreign_key_values(self) -> dict[str, tuple[Type["AdminEndpoint[Any]"], set[IdField]]]:  # noqa: S3776
+        """
+        Returns the referenced ids per foreign key field.
+        References of items in owned relations are included with the relation name as prefix,
+        e.g. `configurator_settings.option_id`.
+        """
         from .endpoints.relations import ForeignRelation, ManyRelation
 
-        result: dict[Type[AdminEndpoint[Any]], set[IdField]] = {}
-        nested_endpoints: dict[str, Type[AdminEndpoint[Any]]] = {}
-        field_sets: list[Any] = []
-        seen: set[int] = set()
+        result: dict[str, tuple[Type[AdminEndpoint[Any]], set[IdField]]] = {}
 
         for field_name, endpoint_class in self.get_foreign_key_fields().items():
             name, _, nested_name = field_name.partition(".")
+            ids: set[IdField] = set()
 
             if nested_name:
-                # fieldsets can nest themselves, e.g. `Price.list_price`, so the values are followed below
-                nested_endpoints[nested_name.rsplit(".", 1)[-1]] = endpoint_class
-                field_sets.append(getattr(self, name))
-                continue
+                # fieldsets can nest themselves, e.g. `Price.list_price`, so all values of the leaf field are collected
+                leaf_name = nested_name.rsplit(".", 1)[-1]
+                stack: list[Any] = [getattr(self, name)]
+                seen: set[int] = set()
 
-            if get_origin(self.model_fields[name].annotation) in [ForeignRelation, ManyRelation]:
+                while stack:
+                    value = stack.pop()
+
+                    if isinstance(value, list):
+                        stack.extend(value)
+                    elif isinstance(value, FieldSetBase) and id(value) not in seen:
+                        seen.add(id(value))
+
+                        for nested_field in type(value).model_fields:
+                            nested_value = getattr(value, nested_field)
+
+                            if nested_field != leaf_name:
+                                stack.append(nested_value)
+                            elif nested_value is not None:
+                                ids.add(nested_value)
+
+            elif get_origin(type(self).model_fields[name].annotation) in [ForeignRelation, ManyRelation]:
                 data = getattr(self, f"{name}__raw").data
+                ids = {obj.id for obj in (data if isinstance(data, list) else [data]) if obj and obj.id is not None}
 
-                if not isinstance(data, list):
-                    data = [data]
+            elif (value := getattr(self, name)) is not None:
+                ids = {value}
 
-                values = {obj.id for obj in data if obj is not None and obj.id is not None}
+            if ids:
+                result[field_name] = endpoint_class, ids
 
-            else:
-                value = getattr(self, name)
-                values = set() if value is None else {value}
+        _, owned_fields = type(self)._get_foreign_key_schema()
 
-            if values:
-                ids = result.setdefault(endpoint_class, set())
-                ids.update(values)
+        for name, owned in owned_fields.items():
+            for item in getattr(self, f"{name}__raw").data or []:
+                for field_name, (endpoint_class, ids) in item.get_foreign_key_values().items():
+                    # the reference back to this object is set by the relation itself
+                    if field_name.partition(".")[0] == owned.parent_field:
+                        continue
 
-        while field_sets:
-            field_set = field_sets.pop(0)
+                    # items can also refer to this object in other fields, e.g. `canonical_product_id` of variants
+                    if isinstance(self, endpoint_class.model_class):
+                        ids = ids - {self.id}
 
-            if isinstance(field_set, list):
-                field_sets.extend(field_set)
-                continue
+                    if ids:
+                        _, existing_ids = result.setdefault(f"{name}.{field_name}", (endpoint_class, set()))
+                        existing_ids.update(ids)
 
-            if not isinstance(field_set, FieldSetBase) or id(field_set) in seen:
-                continue
+        return result
 
-            seen.add(id(field_set))
+    def get_fk_ids_by_endpoint(self) -> dict[Type["AdminEndpoint[Any]"], set[IdField]]:
+        result: dict[Type[AdminEndpoint[Any]], set[IdField]] = {}
 
-            for nested_name in type(field_set).model_fields:
-                value = getattr(field_set, nested_name)
-                endpoint_class = nested_endpoints.get(nested_name)
-
-                if endpoint_class is None:
-                    field_sets.append(value)
-
-                elif value is not None:
-                    ids = result.setdefault(endpoint_class, set())
-                    ids.add(value)
+        for endpoint_class, ids in self.get_foreign_key_values().values():
+            result.setdefault(endpoint_class, set()).update(ids)
 
         return result
 

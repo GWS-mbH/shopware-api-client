@@ -3,7 +3,7 @@ from typing import Annotated
 from pydantic import Field
 
 from shopware_api_client.base import AdminModel, AdminEndpoint
-from shopware_api_client.endpoints.base_fields import IdField, RefersTo
+from shopware_api_client.endpoints.base_fields import IdField, Owned, RefersTo
 from shopware_api_client.endpoints.relations import ForeignRelation, ManyRelation
 from shopware_api_client.models.order import OrderBase
 from shopware_api_client.structs.cash_rounding_config import CashRoundingConfig
@@ -18,12 +18,12 @@ class Order(OrderBase, AdminModel["OrderEndpoint"]):
     currency: ForeignRelation["Currency"] = Field(default=...)
     language: ForeignRelation["Language"] = Field(default=...)
     sales_channel: ForeignRelation["SalesChannel"] = Field(default=...)
-    addresses: ManyRelation["OrderAddress"] = Field(default=...)
+    addresses: Annotated[ManyRelation["OrderAddress"], Owned("order_id")] = Field(default=...)
     billing_address: ForeignRelation["OrderAddress"] = Field(default=...)
-    deliveries: ManyRelation["OrderDelivery"] = Field(default=...)
-    line_items: ManyRelation["OrderLineItem"] = Field(default=...)
-    transactions: ManyRelation["OrderTransaction"] = Field(default=...)
-    documents: ManyRelation["Document"] = Field(default=...)
+    deliveries: Annotated[ManyRelation["OrderDelivery"], Owned("order_id")] = Field(default=...)
+    line_items: Annotated[ManyRelation["OrderLineItem"], Owned("order_id")] = Field(default=...)
+    transactions: Annotated[ManyRelation["OrderTransaction"], Owned("order_id")] = Field(default=...)
+    documents: Annotated[ManyRelation["Document"], Owned("order_id")] = Field(default=...)
     tags: ManyRelation["Tag"] = Field(default=...)
     created_by: ForeignRelation["User"] = Field(default=...)
     updated_by: ForeignRelation["User"] = Field(default=...)

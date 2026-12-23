@@ -1,10 +1,10 @@
-from typing import Any
+from typing import Annotated, Any
 
 from pydantic import field_validator, Field
 from pydantic_core.core_schema import FieldValidationInfo
 
 from shopware_api_client.base import AdminModel, AdminEndpoint
-from ...base_fields import IdField
+from ...base_fields import IdField, Owned
 from shopware_api_client.endpoints.relations import ForeignRelation, ManyRelation
 from shopware_api_client.models.product import ProductBase
 
@@ -35,9 +35,9 @@ class ProductValidators:
 
 
 class Product(ProductBase, AdminModel["ProductEndpoint"], ProductValidators):
-    downloads: ManyRelation["ProductDownload"] = Field(default=...)
+    downloads: Annotated[ManyRelation["ProductDownload"], Owned("product_id")] = Field(default=...)
     parent: ForeignRelation["Product"] = Field(default=...)
-    children: ManyRelation["Product"] = Field(default=...)
+    children: Annotated[ManyRelation["Product"], Owned("parent_id")] = Field(default=...)
     delivery_time: ForeignRelation["DeliveryTime"] = Field(default=...)
     tax: ForeignRelation["Tax"] = Field(default=...)
     manufacturer: ForeignRelation["ProductManufacturer"] = Field(default=...)
@@ -46,18 +46,22 @@ class Product(ProductBase, AdminModel["ProductEndpoint"], ProductValidators):
     feature_set: ForeignRelation["ProductFeatureSet"] = Field(default=...)
     cms_page: ForeignRelation["CmsPage"] = Field(default=...)
     canonical_product: ForeignRelation["Product"] = Field(default=...)
-    prices: ManyRelation["ProductPrice"] = Field(default=...)
-    media: ManyRelation["ProductMedia"] = Field(default=...)
-    cross_sellings: ManyRelation["ProductCrossSelling"] = Field(default=...)
-    cross_selling_assigned_products: ManyRelation["ProductCrossSellingAssignedProducts"] = Field(default=...)
-    configurator_settings: ManyRelation["ProductConfiguratorSetting"] = Field(default=...)
-    visibilities: ManyRelation["ProductVisibility"] = Field(default=...)
-    search_keywords: ManyRelation["ProductSearchKeyword"] = Field(default=...)
-    product_reviews: ManyRelation["ProductReview"] = Field(default=...)
-    main_categories: ManyRelation["MainCategory"] = Field(default=...)
-    seo_urls: ManyRelation["SeoUrl"] = Field(default=...)
-    order_line_items: ManyRelation["OrderLineItem"] = Field(default=...)
-    wishlists: ManyRelation["CustomerWishlistProduct"] = Field(default=...)
+    prices: Annotated[ManyRelation["ProductPrice"], Owned("product_id")] = Field(default=...)
+    media: Annotated[ManyRelation["ProductMedia"], Owned("product_id")] = Field(default=...)
+    cross_sellings: Annotated[ManyRelation["ProductCrossSelling"], Owned("product_id")] = Field(default=...)
+    cross_selling_assigned_products: Annotated[
+        ManyRelation["ProductCrossSellingAssignedProducts"], Owned("product_id")
+    ] = Field(default=...)
+    configurator_settings: Annotated[ManyRelation["ProductConfiguratorSetting"], Owned("product_id")] = Field(
+        default=...
+    )
+    visibilities: Annotated[ManyRelation["ProductVisibility"], Owned("product_id")] = Field(default=...)
+    search_keywords: Annotated[ManyRelation["ProductSearchKeyword"], Owned("product_id")] = Field(default=...)
+    product_reviews: Annotated[ManyRelation["ProductReview"], Owned("product_id")] = Field(default=...)
+    main_categories: Annotated[ManyRelation["MainCategory"], Owned("product_id")] = Field(default=...)
+    seo_urls: Annotated[ManyRelation["SeoUrl"], Owned("foreign_key")] = Field(default=...)
+    order_line_items: Annotated[ManyRelation["OrderLineItem"], Owned("product_id")] = Field(default=...)
+    wishlists: Annotated[ManyRelation["CustomerWishlistProduct"], Owned("product_id")] = Field(default=...)
     options: ManyRelation["PropertyGroupOption"] = Field(default=...)
     properties: ManyRelation["PropertyGroup"] = Field(default=...)
     categories: ManyRelation["Category"] = Field(default=...)

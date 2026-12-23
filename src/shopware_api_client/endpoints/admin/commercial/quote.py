@@ -1,7 +1,9 @@
+from typing import Annotated
+
 from pydantic import Field
 
 from shopware_api_client.base import AdminEndpoint, AdminModel
-from shopware_api_client.endpoints.base_fields import IdField
+from shopware_api_client.endpoints.base_fields import IdField, Owned
 from shopware_api_client.endpoints.relations import ForeignRelation, ManyRelation
 from shopware_api_client.models.quote import QuoteBase
 from shopware_api_client.structs.cash_rounding_config import CashRoundingConfig
@@ -20,12 +22,12 @@ class Quote(QuoteBase, AdminModel["QuoteEndpoint"]):
     state: ForeignRelation["StateMachineState"] = Field(default=...)
     created_by: ForeignRelation["User"] = Field(default=...)
     updated_by: ForeignRelation["User"] = Field(default=...)
-    line_items: ManyRelation["QuoteLineItem"] = Field(default=...)
-    deliveries: ManyRelation["QuoteDelivery"] = Field(default=...)
-    transactions: ManyRelation["QuoteTransaction"] = Field(default=...)
-    comments: ManyRelation["QuoteComment"] = Field(default=...)
-    quote_employees: ManyRelation["QuoteEmployee"] = Field(default=...)
-    documents: ManyRelation["QuoteDocument"] = Field(default=...)
+    line_items: Annotated[ManyRelation["QuoteLineItem"], Owned("quote_id")] = Field(default=...)
+    deliveries: Annotated[ManyRelation["QuoteDelivery"], Owned("quote_id")] = Field(default=...)
+    transactions: Annotated[ManyRelation["QuoteTransaction"], Owned("quote_id")] = Field(default=...)
+    comments: Annotated[ManyRelation["QuoteComment"], Owned("quote_id")] = Field(default=...)
+    quote_employees: Annotated[ManyRelation["QuoteEmployee"], Owned("quote_id")] = Field(default=...)
+    documents: Annotated[ManyRelation["QuoteDocument"], Owned("quote_id")] = Field(default=...)
 
 
 
