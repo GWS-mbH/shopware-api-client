@@ -12,6 +12,7 @@ from .commercial.b2b_components_shopping_list_line_item import (
     B2bComponentsShoppingListLineItemEndpoint,
 )
 from .commercial.b2b_employee import B2bEmployee, B2bEmployeeEndpoint
+from .commercial.b2b_order_employee import B2bOrderEmployee, B2bOrderEmployeeEndpoint
 from .commercial.dynamic_access import DynamicAccess, DynamicAccessEndpoint
 from .commercial.quote_comment import QuoteComment, QuoteCommentEndpoint
 from .commercial.quote_delivery import QuoteDelivery, QuoteDeliveryEndpoint
@@ -131,6 +132,7 @@ __all__ = [
     "AdminEndpoints",
     "B2bComponentsRole",
     "B2bEmployee",
+    "B2bOrderEmployee",
     "B2bComponentsShoppingList",
     "B2bComponentsShoppingListLineItem",
     "ApiInfo",
@@ -248,6 +250,7 @@ class AdminEndpoints:
 
         # Commercial
         self.b2b_employee = B2bEmployeeEndpoint(self)
+        self.b2b_order_employee = B2bOrderEmployeeEndpoint(self)
         self.b2b_components_role = B2bComponentsRoleEndpoint(self)
         self.dynamic_access = DynamicAccessEndpoint(self)
         self.b2b_components_shopping_list = B2bComponentsShoppingListEndpoint(self)
